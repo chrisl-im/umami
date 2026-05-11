@@ -1,5 +1,42 @@
 # Changelog
 
+## 2026-05-11 - Tracker Endpoint Rename and Cache Bypass
+
+### Summary
+
+- Renamed the custom Umami tracker from `u24` to `u42`.
+- Updated Vercel env values for Development, Preview, and Production:
+  - `TRACKER_SCRIPT_NAME=u42.js`
+  - `COLLECT_API_ENDPOINT=/api/u42`
+- Redeployed Umami Production so the tracker bundle and rewrites use the new endpoint name.
+- Updated and deployed the `chrisl.im` Cloudflare Worker proxy to serve `/u/u42.js` and `/u/api/u42`.
+- Added explicit no-store headers to both proxied tracker routes:
+  - `Cache-Control: no-store, no-cache, max-age=0, must-revalidate`
+  - `CDN-Cache-Control: no-store`
+  - `Cloudflare-CDN-Cache-Control: no-store`
+
+### Deployment
+
+- Umami Production deployment:
+  - Deployment URL: `https://umami-ggsrij53t-christopherjlim-gmailcoms-projects.vercel.app`
+  - Alias: `https://umami.chrisl.im`
+  - Status: Ready
+- `chrisl.im` repository commit:
+  - `f02d2f3 Update Umami proxy endpoint name`
+- Cloudflare Worker deployment:
+  - Worker: `chrisl-im`
+  - Version ID: `2d0eca40-2543-43c0-bde3-08566b02c528`
+
+### Verification
+
+- Verified `https://umami.chrisl.im/u42.js` returns `200`.
+- Verified the upstream `u42.js` tracker bundle points to `/api/u42`.
+- Verified `https://umami.chrisl.im/api/u42` rewrites to Umami's send endpoint.
+- Verified `https://chrisl.im/` references `/u/u42.js`.
+- Verified `https://chrisl.im/u/u42.js` returns `200` with no-store cache headers.
+- Verified `https://chrisl.im/u/u42.js` contains `/api/u42`.
+- Verified `https://chrisl.im/u/api/u42` forwards to Umami and returns no-store cache headers.
+
 ## 2026-05-11 - Umami 3.1.0 Upgrade
 
 ### Summary
